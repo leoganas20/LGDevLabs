@@ -174,14 +174,6 @@ main:focus, h1:focus { outline: none; }
 .client-desktop { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 32px 64px -28px rgba(50, 25, 10, 0.7); }
 .client-phone { position: absolute; left: 0; bottom: 0; width: 24%; height: auto; border: 5px solid #120A06; border-radius: 20px; box-shadow: 0 24px 40px -16px rgba(50, 25, 10, 0.75); }
 
-/* Home: one line about the latest client */
-.client-line { background: #F0E8DE; padding-block: 1.5rem; }
-.client-line .wrap { display: flex; align-items: center; gap: 1rem 2rem; }
-.client-line img { width: 9rem; height: auto; border-radius: 6px; }
-.client-line p { margin: 0; color: #5A4A3E; }
-.client-line strong { display: block; font: 600 var(--step-1)/1.35 var(--font-display); color: var(--text); }
-.client-line .text-link { margin-left: auto; white-space: nowrap; padding-block: 0.25rem; }
-
 .growing p { margin: 0 0 1.25rem; font-size: 1.375rem; line-height: 1.5; text-wrap: pretty; }
 .growing p + p { font-size: var(--step-1); color: var(--muted); }
 .growing .text-link { display: inline-block; padding-block: 0.25rem; }
@@ -436,10 +428,6 @@ main:focus, h1:focus { outline: none; }
     .tile, .tile:nth-child(4n + 1), .tile:nth-child(4n) { grid-column: 1 / -1; }
     .client-shots { padding: 0 0 2rem 1.5rem; }
     .client .btn { width: 100%; }
-    .client-line .wrap { flex-wrap: wrap; }
-    .client-line img { width: 6rem; }
-    .client-line p { flex: 1; min-width: 11rem; }
-    .client-line .text-link { margin-left: 0; }
     .stage { justify-self: start; }
     .sv { height: 17rem; }
     .sv-browser { inset: 1.5rem 1.25rem -1rem; }

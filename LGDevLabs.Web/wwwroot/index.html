@@ -98,7 +98,7 @@
         // Sections come in once as they are scrolled into view. The hidden starting state is only ever
         // added here, so without this script, or with reduced motion, everything is simply visible.
         if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
-            const parts = ".promises li, .client-line .wrap, .section-head, .need, .tile, .week li, .preview-copy, .preview img, " +
+            const parts = ".promises li, .section-head, .need, .tile, .week li, .preview-copy, .preview img, " +
                 ".client-grid > *, .split > *, .ongoing li, .service-detail, .group-side, .package, .next-steps li, .cta-row > *";
             const seen = new IntersectionObserver(entries => entries.forEach(entry => {
                 if (entry.isIntersecting) {
