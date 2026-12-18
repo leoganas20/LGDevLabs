@@ -1,0 +1,44 @@
+# Builds the site and publishes it to the gh-pages branch on every push to main.
+# GitHub Pages must be set to serve the gh-pages branch (Settings > Pages).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Publish
+        run: dotnet publish LGDevLabs.Web/LGDevLabs.Web.csproj -c Release -o release
+
+      # GitHub Pages only serves files that exist. Give each page its own copy of
+      # index.html so direct links work, and use 404.html for unknown addresses.
+      - name: Add a file for each page
+        working-directory: release/wwwroot
+        run: |
+          for page in services clients work pricing contact 404; do
+            cp index.html "$page.html"
+          done
+          touch .nojekyll
+
+      - name: Deploy to gh-pages
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: release/wwwroot
+          branch: gh-pages
