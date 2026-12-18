@@ -1,0 +1,80 @@
+@page "/clients"
+@* Old links to the removed Work page land here. *@
+@page "/work"
+
+<Seo Title="Clients" Path="clients"
+     Description="Businesses LGDevLabs works with, including Clara Studio Lounge, a photo studio in Cagayan de Oro with online booking." />
+
+<section class="page-head" aria-labelledby="clients-title">
+    <div class="wrap">
+        <h1 id="clients-title" class="h1">The businesses we build for</h1>
+        <p class="lede">Real work for real owners. Open a live site and try it yourself.</p>
+    </div>
+</section>
+
+<section class="client" aria-labelledby="client-title">
+    <div class="wrap client-grid">
+        <div>
+            <h2 id="client-title" class="h2">Clara Studio Lounge, live in one week</h2>
+            <p class="lede">
+                A photo studio in Cagayan de Oro. We built and launched their website in one week,
+                and their customers can now do everything before they arrive:
+            </p>
+            <ul class="checklist">
+                <li>Compare packages and see every price</li>
+                <li>Book a shoot by choosing a day and time</li>
+                <li>Look up their booking later</li>
+                <li>Browse the gallery and find the studio</li>
+            </ul>
+            <a class="btn btn-primary" href="https://clarastudiolounge.com/" target="_blank" rel="noopener">Visit the live website</a>
+        </div>
+        <div class="client-shots">
+            <img class="client-desktop" src="images/client-clara-desktop.jpg" width="1440" height="900" loading="lazy" alt="Clara Studio Lounge home page on a computer, with a Book a shoot button and a studio portrait" />
+            <img class="client-phone" src="images/client-clara-phone.jpg" width="390" height="844" loading="lazy" alt="The same website on a phone" />
+        </div>
+    </div>
+</section>
+
+@if (SiteData.OngoingClients.Count > 0)
+{
+    <section class="section" aria-labelledby="ongoing-title">
+        <div class="wrap">
+            <div class="section-head">
+                <h2 id="ongoing-title" class="h2">In progress now</h2>
+                <p class="lede">Projects we are working on at the moment.</p>
+            </div>
+            <ul class="ongoing">
+                @foreach (var c in SiteData.OngoingClients)
+                {
+                    <li>
+                        <div>
+                            <h3 class="h2-small">@c.Business</h3>
+                            <p>@c.Place</p>
+                        </div>
+                        <p>@c.Building</p>
+                        <span class="stage">@c.Stage</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+<section class="section" aria-labelledby="growing-title">
+    <div class="wrap split">
+        <h2 id="growing-title" class="h2">We're growing, and we have room for you</h2>
+        <div class="growing">
+            <p>
+                LGDevLabs is a growing web development studio. Clara Studio Lounge is our first client
+                to go live, and we're ready for the next one.
+            </p>
+            <p>
+                We build websites, web applications, mobile apps and brand design. You can start with one page
+                and add more as your business grows with us.
+            </p>
+            <a class="text-link" href="services">See what we build</a>
+        </div>
+    </div>
+</section>
+
+<CtaBand Title="Want your business here next?" />

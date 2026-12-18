@@ -1,0 +1,17 @@
+<section class="cta-band" aria-labelledby="cta-title">
+    <div class="wrap cta-row">
+        <div>
+            <h2 id="cta-title" class="h2">@Title</h2>
+            <p class="lede">@Text</p>
+        </div>
+        <div class="cta-actions">
+            <a class="btn btn-light" href="contact">Start a project</a>
+            <a class="text-link" href="mailto:@SiteData.Email">@SiteData.Email</a>
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter] public string Title { get; set; } = "What would you like to build?";
+    [Parameter] public string Text { get; set; } = "Tell us in a few sentences. We'll reply with questions, then a plan and a written quote.";
+}

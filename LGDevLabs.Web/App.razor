@@ -1,0 +1,17 @@
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Page not found | LGDevLabs</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <section class="section">
+                <div class="wrap">
+                    <h1 class="h1">This page doesn't exist.</h1>
+                    <p class="lede">The link may be old. Go back to the <a href="">home page</a>.</p>
+                </div>
+            </section>
+        </LayoutView>
+    </NotFound>
+</Router>

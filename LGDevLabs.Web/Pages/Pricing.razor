@@ -1,0 +1,71 @@
+@page "/pricing"
+
+<Seo Title="Pricing" Path="pricing"
+     Description="LGDevLabs packages: a website live in a week, web applications, mobile apps, custom websites and custom digital design." />
+
+<section class="page-head" aria-labelledby="pricing-title">
+    <div class="wrap">
+        <h1 id="pricing-title" class="h1">Know the cost before we start</h1>
+        <p class="lede">Choose the package closest to what you need. We put the full price in writing before any work begins.</p>
+    </div>
+</section>
+
+<section class="section section-tight" aria-label="Packages">
+    <div class="wrap">
+        @* Set packages first, then custom work, which has no timeline until the quote. *@
+        @foreach (var group in SiteData.Packages.GroupBy(p => p.Timeline is null))
+        {
+            <div class="@(group.Key ? "packages packages-custom" : "packages")">
+                @foreach (var p in group)
+                {
+                    <article class="package" aria-labelledby="@($"pkg-{p.Slug}")">
+                        <h2 id="@($"pkg-{p.Slug}")" class="h2-small">@p.Name</h2>
+                        <p class="package-summary">@p.Summary</p>
+                        @if (p.Price is null)
+                        {
+                            <p class="price">@(p.Timeline ?? "By written quote")</p>
+                            <p class="package-note">@(p.Timeline is null ? CustomNote : p.PriceText)</p>
+                        }
+                        else
+                        {
+                            <p class="price">@p.Price <span>@p.PriceNote</span></p>
+                            <p class="package-note">@(p.Timeline ?? CustomNote)</p>
+                        }
+                        <ul class="checklist">
+                            @foreach (var item in p.Includes)
+                            {
+                                <li>@item</li>
+                            }
+                        </ul>
+                        <a class="btn btn-primary" href="@($"contact?package={p.Slug}")"
+                           aria-label="@($"Ask about this package: {p.Name}")">
+                            Ask about this package
+                        </a>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<section class="section section-alt" aria-labelledby="faq-title">
+    <div class="wrap split">
+        <div class="split-head">
+            <h2 id="faq-title" class="h2">Good to know</h2>
+            <p class="lede">Anything else? Email <a class="text-link" href="mailto:@SiteData.Email">@SiteData.Email</a>.</p>
+        </div>
+        <div class="faq">
+            @foreach (var f in SiteData.Faqs)
+            {
+                <details class="faq-item">
+                    <summary>@f.Question</summary>
+                    <p>@f.Answer</p>
+                </details>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    private const string CustomNote = "Priced around what you need";
+}

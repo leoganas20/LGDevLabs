@@ -1,0 +1,42 @@
+@page "/services"
+
+<Seo Title="Services" Path="services"
+     Description="Websites, web applications, mobile apps, web design, Canva and graphic design, and system modernization for businesses worldwide." />
+
+<section class="page-head" aria-labelledby="services-title">
+    <div class="wrap">
+        <h1 id="services-title" class="h1">What can we build for you?</h1>
+        <p class="lede">Pick one thing or the whole set. One team makes it, so your website, app and brand all fit together.</p>
+    </div>
+</section>
+
+<div class="wrap service-page">
+    @foreach (var group in SiteData.Services.GroupBy(s => s.Group))
+    {
+        <section class="service-section" aria-labelledby="@($"group-{group.Key}")">
+            <div class="group-side">
+                <h2 id="@($"group-{group.Key}")" class="h2">@group.Key</h2>
+                <img src="@($"images/group-{group.Key.ToLowerInvariant()}.jpg")" width="960" height="640" loading="lazy" alt="" />
+            </div>
+            <div>
+                @foreach (var s in group)
+                {
+                    <article class="service-detail">
+                        <div>
+                            <h3 class="h2-small">@s.Title</h3>
+                            <p>@s.Summary</p>
+                        </div>
+                        <ul class="checklist" aria-label="@($"{s.Title} includes")">
+                            @foreach (var item in s.Includes.Split(", "))
+                            {
+                                <li>@(char.ToUpperInvariant(item[0]) + item[1..])</li>
+                            }
+                        </ul>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+</div>
+
+<CtaBand Title="Not sure which one you need?" Text="Tell us what you're trying to do. We'll suggest the simplest way to get there." />

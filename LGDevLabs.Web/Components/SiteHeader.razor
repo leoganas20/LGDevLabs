@@ -1,0 +1,51 @@
+@implements IDisposable
+@inject NavigationManager Nav
+
+<header class="site-header">
+    <div class="wrap header-row">
+        <a class="brand" href="" aria-label="LGDevLabs home">
+            <img class="logo-on-light" src="images/logo-light.svg" alt="LGDevLabs" width="168" height="32" />
+            <img class="logo-on-dark" src="images/logo-dark.svg" alt="" width="168" height="32" />
+        </a>
+
+        <nav class="nav" aria-label="Main">
+            <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
+            <NavLink href="services" Match="NavLinkMatch.Prefix">Services</NavLink>
+            <NavLink href="clients" Match="NavLinkMatch.Prefix">Clients</NavLink>
+            <NavLink href="pricing" Match="NavLinkMatch.Prefix">Pricing</NavLink>
+            <a class="btn btn-primary btn-small" href="contact">Start a project</a>
+        </nav>
+
+        <details class="menu" @key="_menuKey">
+            <summary aria-label="Menu"><span class="menu-icon" aria-hidden="true"></span></summary>
+            <div class="menu-panel">
+                <nav aria-label="Mobile">
+                    <NavLink href="" Match="NavLinkMatch.All">Home</NavLink>
+                    <NavLink href="services">Services <small>Websites, apps and design</small></NavLink>
+                    <NavLink href="clients">Clients <small>See a live project</small></NavLink>
+                    <NavLink href="pricing">Pricing <small>Packages and timelines</small></NavLink>
+                </nav>
+                <div class="menu-foot">
+                    <a class="btn btn-light" href="contact">Start a project</a>
+                    <a href="mailto:@SiteData.Email">@SiteData.Email</a>
+                    <a href="@SiteData.Instagram" target="_blank" rel="noopener">Instagram</a>
+                </div>
+            </div>
+        </details>
+    </div>
+</header>
+
+@code {
+    // A new key re-renders the mobile menu closed after every navigation.
+    private int _menuKey;
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        _menuKey++;
+        StateHasChanged();
+    }
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

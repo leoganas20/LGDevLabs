@@ -1,0 +1,18 @@
+@* Per-page title and description for search engines and link previews. *@
+<PageTitle>@FullTitle</PageTitle>
+<HeadContent>
+    <meta name="description" content="@Description" />
+    <meta property="og:title" content="@FullTitle" />
+    <meta property="og:description" content="@Description" />
+    <link rel="canonical" href="@($"{BaseUrl}{Path}")" />
+</HeadContent>
+
+@code {
+    public const string BaseUrl = "https://lgdevlabs.com/";
+
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter, EditorRequired] public string Description { get; set; } = "";
+    [Parameter] public string Path { get; set; } = "";
+
+    private string FullTitle => string.IsNullOrEmpty(Path) ? Title : $"{Title} | LGDevLabs";
+}

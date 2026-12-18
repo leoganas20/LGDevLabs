@@ -1,0 +1,345 @@
+@page "/contact"
+@using System.ComponentModel.DataAnnotations
+@using System.Text.Json
+@inject HttpClient Http
+@inject IJSRuntime JS
+@inject IConfiguration Config
+
+<Seo Title="Contact" Path="contact"
+     Description="Start a project with LGDevLabs. Tell us what you need built and we'll reply with questions, a plan and a quote." />
+
+<section class="page-head" aria-labelledby="contact-title">
+    <div class="wrap">
+        <h1 id="contact-title" class="h1">Let's start your project</h1>
+        <p class="lede">A few sentences are enough. Plain words are fine, and you don't need to have it all worked out.</p>
+    </div>
+</section>
+
+<section class="section section-tight">
+    <div class="wrap contact-grid">
+        @if (ChosenPackage is { } package)
+        {
+            <section class="chosen" aria-labelledby="chosen-title">
+                <div class="chosen-head">
+                    <div>
+                        <p>You're asking about</p>
+                        <h2 id="chosen-title" class="h2-small">@package.Name</h2>
+                    </div>
+                    <a class="text-link" href="pricing">Change package</a>
+                </div>
+                <p>@package.Summary</p>
+                <p class="chosen-facts">
+                    @if (package.Timeline is not null)
+                    {
+                        <strong>@package.Timeline</strong>
+                    }
+                    <span>@package.PriceText</span>
+                </p>
+                <ul class="checklist">
+                    @foreach (var item in package.Includes)
+                    {
+                        <li>@item</li>
+                    }
+                </ul>
+            </section>
+        }
+
+        @if (_status == SendStatus.Sent)
+        {
+            <div class="form sent">
+                <h2 class="h2" tabindex="-1" @ref="_sentHeading">Message sent</h2>
+                <p class="lede">Thank you, @_sentName. We'll reply to <strong>@_sentEmail</strong> with a few questions about your project.</p>
+                <p>If that address isn't right, email us at <a class="text-link" href="mailto:@SiteData.Email">@SiteData.Email</a>.</p>
+                <button type="button" class="btn btn-primary" @onclick="StartAgain">Send another message</button>
+            </div>
+        }
+        else
+        {
+            <EditForm Model="_form" OnValidSubmit="Send" OnInvalidSubmit="FocusFirstError" FormName="contact" class="form">
+                <DataAnnotationsValidator />
+
+                <div class="field-pair">
+                <div class="field">
+                    <label for="name">Your name</label>
+                    <InputText id="name" @bind-Value="_form.Name" name="name" autocomplete="name" aria-describedby="name-error" />
+                    <div id="name-error" aria-live="polite"><ValidationMessage For="() => _form.Name" /></div>
+                </div>
+
+                <div class="field">
+                    <label for="email">Email</label>
+                    <InputText id="email" type="email" @bind-Value="_form.Email" name="email" autocomplete="email" spellcheck="false" aria-describedby="email-error" />
+                    <div id="email-error" aria-live="polite"><ValidationMessage For="() => _form.Email" /></div>
+                </div>
+                </div>
+
+                <div class="field">
+                    <label for="type">What do you need?</label>
+                    <InputSelect id="type" name="type" @bind-Value="_form.ProjectType" @bind-Value:after="UpdateIntro">
+                        @foreach (var t in SiteData.ProjectTypes)
+                        {
+                            <option value="@t">@t</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="field">
+                    <label for="message">Tell us about the project</label>
+                    <InputTextArea id="message" name="message" aria-describedby="message-error" rows="6" @bind-Value="_form.Message"
+                                   placeholder="What does your business do, and what should the website or app help with?" />
+                    <div id="message-error" aria-live="polite"><ValidationMessage For="() => _form.Message" /></div>
+                </div>
+
+                <div class="botcheck" aria-hidden="true">
+                    <label>Leave this empty <InputCheckbox @bind-Value="_form.BotCheck" name="botcheck" tabindex="-1" autocomplete="off" /></label>
+                </div>
+
+                <HumanCheck @ref="_humanCheck" />
+
+                <div role="alert">
+                    @if (_status == SendStatus.Failed)
+                    {
+                        <div class="send-failed">
+                            <strong>Your message wasn't sent.</strong>
+                            <p>Check your connection and try again, or <a href="@MailtoLink">send it from your email app</a> to @SiteData.Email.</p>
+                        </div>
+                    }
+                </div>
+
+                <button type="submit" class="btn btn-primary" disabled="@(_status == SendStatus.Sending)">
+                    @(_status == SendStatus.Sending ? "Sending…" : "Send message")
+                </button>
+                <p class="form-note">Your message goes straight to our inbox. We'll reply by email.</p>
+            </EditForm>
+        }
+
+        <aside class="contact-aside">
+            <h2 class="h2-small">What happens next</h2>
+            <ol class="next-steps">
+                <li><strong>We reply with questions</strong> about your business and what you need.</li>
+                <li><strong>You get a plan and a written quote.</strong> No work begins before that.</li>
+                <li><strong>You see the design first</strong> and approve it before we build.</li>
+            </ol>
+            <h2 class="h3">Prefer to write directly?</h2>
+            <p><a class="text-link" href="mailto:@SiteData.Email">@SiteData.Email</a></p>
+            <p><a class="text-link" href="@SiteData.Instagram" target="_blank" rel="noopener">Instagram @SiteData.InstagramHandle</a></p>
+            <p>Based in the Philippines, working remotely with clients worldwide.</p>
+        </aside>
+    </div>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "package")]
+    public string? PackageSlug { get; set; }
+
+    [SupplyParameterFromQuery(Name = "type")]
+    public string? Type { get; set; }
+
+    private readonly ContactForm _form = new();
+
+    private string? _appliedSlug;
+    private string _starter = "";
+    private string _intro = "";
+
+    // The details disappear if the visitor then picks a different kind of project in the form.
+    private Package? ChosenPackage =>
+        SiteData.Packages.FirstOrDefault(p => p.Slug == PackageSlug && p.ProjectType == _form.ProjectType);
+
+    protected override void OnParametersSet()
+    {
+        if (PackageSlug is not null)
+        {
+            ApplyPackage();
+        }
+        else if (!string.IsNullOrWhiteSpace(Type) && SiteData.ProjectTypes.Contains(Type))
+        {
+            _form.ProjectType = Type;
+        }
+    }
+
+    private void ApplyPackage()
+    {
+        var package = SiteData.Packages.FirstOrDefault(p => p.Slug == PackageSlug);
+        if (package is null || _appliedSlug == PackageSlug)
+        {
+            return;
+        }
+
+        _appliedSlug = PackageSlug;
+        _form.ProjectType = package.ProjectType;
+
+        // Start the message, but never replace something the visitor wrote.
+        if (_form.Message == _starter)
+        {
+            _intro = PackageIntro(package);
+            _starter = $"{_intro}\n\nMy business is ";
+            _form.Message = _starter;
+        }
+    }
+
+    private static string PackageIntro(Package package) => $"Hi, I'd like to ask about the {package.Name} package.";
+
+    // Keeps our opening sentence in step with the chosen project. Everything the visitor typed stays.
+    private void UpdateIntro()
+    {
+        if (_intro == "" || !_form.Message.StartsWith(_intro, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var intro = ChosenPackage is { } package ? PackageIntro(package) : "Hi, I'd like to ask about a project.";
+        _form.Message = intro + _form.Message[_intro.Length..];
+        _starter = intro + _starter[_intro.Length..];
+        _intro = intro;
+    }
+
+    private enum SendStatus { Editing, Sending, Sent, Failed }
+
+    private SendStatus _status;
+    private HumanCheck _humanCheck = default!;
+    private string _sentName = "";
+    private string _sentEmail = "";
+    private ElementReference _sentHeading;
+    private bool _focusSentHeading;
+
+    private string Subject => $"New project: {ChosenPackage?.Name ?? _form.ProjectType}";
+
+    private async Task Send()
+    {
+        if (_status == SendStatus.Sending)
+        {
+            return;
+        }
+
+        _status = SendStatus.Sending;
+        var (maySend, token) = await _humanCheck.Check();
+        if (!maySend)
+        {
+            _status = SendStatus.Editing;
+            return;
+        }
+
+        if (await TryDeliver(token))
+        {
+            (_sentName, _sentEmail) = (_form.Name, _form.Email);
+            _status = SendStatus.Sent;
+            _focusSentHeading = true;
+        }
+        else
+        {
+            _status = SendStatus.Failed;
+            await _humanCheck.Reset();
+        }
+    }
+
+    private async Task<bool> TryDeliver(string? humanToken)
+    {
+        var accessKey = Config["Web3Forms:AccessKey"]?.Trim();
+        if (string.IsNullOrEmpty(accessKey))
+        {
+            return false;
+        }
+
+        var fields = new Dictionary<string, string>
+        {
+            ["access_key"] = accessKey,
+            ["subject"] = Subject,
+            ["from_name"] = "LGDevLabs website",
+            ["replyto"] = _form.Email,
+            ["name"] = _form.Name,
+            ["email"] = _form.Email,
+            ["Project"] = _form.ProjectType,
+            ["message"] = _form.Message,
+        };
+        if (ChosenPackage is { } package)
+        {
+            fields["Package"] = package.Name;
+            if (package.Timeline is not null)
+            {
+                fields["Timeline"] = package.Timeline;
+            }
+            fields["Price"] = package.PriceText;
+            fields["Included"] = string.Join(", ", package.Includes);
+        }
+        if (humanToken is not null)
+        {
+            fields["h-captcha-response"] = humanToken;
+        }
+        if (_form.BotCheck)
+        {
+            fields["botcheck"] = "true";
+        }
+
+        try
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, SiteData.FormEndpoint) { Content = new FormUrlEncodedContent(fields) };
+            request.Headers.Accept.ParseAdd("application/json");
+            using var response = await Http.SendAsync(request);
+            using var result = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+            return response.IsSuccessStatusCode
+                && result.RootElement.TryGetProperty("success", out var success)
+                && success.ValueKind == JsonValueKind.True;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusSentHeading)
+        {
+            _focusSentHeading = false;
+            await _sentHeading.FocusAsync();
+        }
+    }
+
+    private void StartAgain()
+    {
+        _form.Message = "";
+        _starter = "";
+        _intro = "";
+        _status = SendStatus.Editing;
+    }
+
+    // Offered only when sending fails, so the visitor doesn't lose what they wrote.
+    private string MailtoLink
+    {
+        get
+        {
+            var body = $"Name: {_form.Name}\nEmail: {_form.Email}\nProject: {ChosenPackage?.Name ?? _form.ProjectType}\n\n{_form.Message}";
+            return $"mailto:{SiteData.Email}?subject={Uri.EscapeDataString(Subject)}&body={Uri.EscapeDataString(body)}";
+        }
+    }
+
+    private async Task FocusFirstError()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("focusFirstError");
+        }
+        catch (JSException)
+        {
+            // The messages are still shown next to each field.
+        }
+    }
+
+    private sealed class ContactForm
+    {
+        [Required(ErrorMessage = "Add your name so we know who to reply to.")]
+        public string Name { get; set; } = "";
+
+        [Required(ErrorMessage = "Add your email so we can reply.")]
+        [EmailAddress(ErrorMessage = "Check the email address, it doesn't look complete.")]
+        public string Email { get; set; } = "";
+
+        /// <summary>Hidden from people. Automated spam tends to tick it.</summary>
+        public bool BotCheck { get; set; }
+
+        public string ProjectType { get; set; } = SiteData.ProjectTypes[0];
+
+        [Required(ErrorMessage = "Describe the project in a sentence or two.")]
+        [MinLength(10, ErrorMessage = "Add a little more detail, at least a sentence.")]
+        public string Message { get; set; } = "";
+    }
+}

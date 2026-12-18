@@ -1,0 +1,58 @@
+@* Small decorative pictures of each service, all for the same made-up café. Not client work. *@
+<div class="sv sv-@Slug" aria-hidden="true">
+    @switch (Slug)
+    {
+        case "websites":
+            <div class="sv-browser">
+                <div class="sv-bar"><i></i><i></i><i></i><span></span></div>
+                <div class="sv-site">
+                    <img src="images/need-website.jpg" alt="" loading="lazy" width="960" height="640" />
+                    <div class="sv-site-nav"><b>Your Café</b><span>Menu</span><span>Visit</span></div>
+                    <div class="sv-site-copy"><strong>Coffee made slowly, by hand.</strong><em>Find us</em></div>
+                </div>
+            </div>
+            break;
+        case "web-applications":
+            <div class="sv-panel">
+                <strong>Today's bookings</strong>
+                <div class="sv-row"><b>9:00</b><span>Table for 2</span><em>Confirmed</em></div>
+                <div class="sv-row"><b>10:30</b><span>Table for 4</span><em>Confirmed</em></div>
+                <div class="sv-row"><b>12:00</b><span>Birthday lunch</span><em class="sv-wait">New</em></div>
+                <div class="sv-row"><b>3:00</b><span>Table for 2</span><em>Confirmed</em></div>
+            </div>
+            break;
+        case "mobile-apps":
+            <div class="sv-phone">
+                <div class="sv-screen">
+                    <img src="images/example-latte.jpg" alt="" loading="lazy" width="640" height="427" />
+                    <strong>Order ahead</strong>
+                    <div class="sv-item"><span>Flat white</span><em>Add</em></div>
+                    <div class="sv-item"><span>Pour over</span><em>Add</em></div>
+                    <div class="sv-item"><span>Iced latte</span><em>Add</em></div>
+                </div>
+            </div>
+            break;
+        case "web-design":
+            <div class="sv-page sv-sketch"><i></i><i></i><i></i><i></i></div>
+            <div class="sv-page sv-final">
+                <img src="images/group-build.jpg" alt="" loading="lazy" width="960" height="640" />
+                <strong>Come in and stay a while.</strong>
+                <p>Open every day from 7.</p>
+                <span class="sv-approved">Approved</span>
+            </div>
+            break;
+        case "graphic-design":
+            <div class="sv-post sv-post-photo"><img src="images/example-latte.jpg" alt="" loading="lazy" width="640" height="427" /></div>
+            <div class="sv-post sv-post-type"><strong>Open late on Fridays</strong><span>Your Café</span></div>
+            <div class="sv-post sv-post-card"><b>YC</b><span>Your Café</span></div>
+            break;
+        default:
+            <div class="sv-old"><div>Orders 2009</div><i></i><i></i><i></i><i></i></div>
+            <div class="sv-new"><strong>Orders</strong><div><span>Beans</span><em>Sent</em></div><div><span>Cups</span><em>Sent</em></div><div><span>Milk</span><em>Today</em></div></div>
+            break;
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Slug { get; set; } = "";
+}

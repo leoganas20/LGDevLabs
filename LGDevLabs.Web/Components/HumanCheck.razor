@@ -1,0 +1,78 @@
+@implements IDisposable
+@inject IJSRuntime JS
+
+@* The "I am human" box (hCaptcha). The script that draws it is humanCheck in index.html. *@
+<div class="human-check">
+    <div @ref="_box"></div>
+    <div aria-live="polite">
+        @if (_missing)
+        {
+            <div class="validation-message">Tick the "I am human" box, then send your message.</div>
+        }
+    </div>
+</div>
+
+@code {
+    private ElementReference _box;
+    private DotNetObjectReference<HumanCheck>? _self;
+    private bool _missing;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _self = DotNetObjectReference.Create(this);
+            try
+            {
+                await JS.InvokeVoidAsync("humanCheck.show", _box, _self, SiteData.HumanCheckSiteKey);
+            }
+            catch (JSException)
+            {
+                // The box couldn't load. Check() lets the message through without it.
+            }
+        }
+    }
+
+    /// <summary>
+    /// False when the box is there but not ticked. If the box couldn't load, this is true with no token,
+    /// and Web3Forms decides whether to accept the message.
+    /// </summary>
+    public async Task<(bool MaySend, string? Token)> Check()
+    {
+        string? token = null;
+        try
+        {
+            token = await JS.InvokeAsync<string?>("humanCheck.token");
+        }
+        catch (JSException)
+        {
+            // Treated the same as a box that couldn't load.
+        }
+
+        _missing = token == "";
+        StateHasChanged();
+        return (!_missing, token);
+    }
+
+    /// <summary>Each tick works for one message only, so a retry needs a new one.</summary>
+    public async Task Reset()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("humanCheck.reset");
+        }
+        catch (JSException)
+        {
+            // An old tick is refused by Web3Forms, and the visitor sees that the message wasn't sent.
+        }
+    }
+
+    [JSInvokable]
+    public void Passed()
+    {
+        _missing = false;
+        StateHasChanged();
+    }
+
+    public void Dispose() => _self?.Dispose();
+}
