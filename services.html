@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LGDevLabs | Websites, web apps and mobile apps</title>
+    <meta name="description" content="LGDevLabs builds websites, web apps, mobile apps and brand design for businesses worldwide. Your website live within a week." />
+    <meta name="theme-color" content="#E8EFF8" />
+    <base href="/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="LGDevLabs" />
+    <meta property="og:url" content="https://lgdevlabs.com/" />
+    <meta property="og:image" content="https://lgdevlabs.com/images/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="626" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@500;600;700&display=swap" />
+    <link rel="stylesheet" href="css/site.css" />
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "LGDevLabs",
+      "url": "https://lgdevlabs.com/",
+      "logo": "https://lgdevlabs.com/icon-512.png",
+      "email": "leo@lgdevlabs.com",
+      "sameAs": ["https://www.instagram.com/lgdevlabs.software/"],
+      "description": "Websites, web apps, mobile apps and design for businesses worldwide."
+    }
+    </script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="app-loading" role="status" aria-label="Loading LGDevLabs">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M42.19 12.30 L43.38 3.47 L56.62 3.47 L57.81 12.30 L71.14 17.82 L78.22 12.41 L87.59 21.78 L82.18 28.86 L87.70 42.19 L96.53 43.38 L96.53 56.62 L87.70 57.81 L82.18 71.14 L87.59 78.22 L78.22 87.59 L71.14 82.18 L57.81 87.70 L56.62 96.53 L43.38 96.53 L42.19 87.70 L28.86 82.18 L21.78 87.59 L12.41 78.22 L17.82 71.14 L12.30 57.81 L3.47 56.62 L3.47 43.38 L12.30 42.19 L17.82 28.86 L12.41 21.78 L21.78 12.41 L28.86 17.82ZM22.5 50a27.5 27.5 0 1 0 55.0 0a27.5 27.5 0 1 0 -55.0 0Z" /></svg>
+        </div>
+    </div>
+
+    <div id="blazor-error-ui" role="alert">
+        Something went wrong while loading the page.
+        <a href="." class="reload">Reload</a>
+        <span class="dismiss" role="button" tabindex="0" aria-label="Dismiss">&times;</span>
+    </div>
+
+    <script>
+        // Runs after Blazor has marked the invalid fields.
+        window.focusFirstError = () => requestAnimationFrame(() => {
+            const field = document.querySelector(".form .invalid");
+            field?.focus({ preventScroll: true });
+            field?.scrollIntoView({ block: "center" });
+        });
+
+        // The "I am human" box on the contact form. hCaptcha is only downloaded when that form is shown.
+        window.humanCheck = (() => {
+            let loading, box, widget = null;
+            const load = () => loading ??= new Promise((resolve, reject) => {
+                if (window.hcaptcha) return resolve();
+                window.humanCheckReady = resolve;
+                const script = document.createElement("script");
+                script.src = "https://js.hcaptcha.com/1/api.js?render=explicit&recaptchacompat=off&hl=en&onload=humanCheckReady";
+                script.async = true;
+                script.onerror = () => { loading = undefined; script.remove(); reject(new Error("hCaptcha didn't load")); };
+                document.head.append(script);
+            });
+            return {
+                async show(element, page, sitekey) {
+                    box = element;
+                    widget = null;
+                    await load();
+                    if (box !== element || !element.isConnected) return;
+                    widget = hcaptcha.render(element, {
+                        sitekey,
+                        size: element.clientWidth < 303 ? "compact" : "normal",
+                        callback: () => page.invokeMethodAsync("Passed")
+                    });
+                },
+                // null: no box to tick. Empty: not ticked yet.
+                token() {
+                    if (widget === null) return null;
+                    const token = hcaptcha.getResponse(widget) || "";
+                    if (!token) box.querySelector("iframe")?.focus();
+                    return token;
+                },
+                reset() { if (widget !== null) hcaptcha.reset(widget); }
+            };
+        })();
+
+        // Sections come in once as they are scrolled into view. The hidden starting state is only ever
+        // added here, so without this script, or with reduced motion, everything is simply visible.
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+            const parts = ".promises li, .section-head, .need, .tile, .week li, .preview-copy, .preview img, " +
+                ".client-grid > *, .split > *, .ongoing li, .service-detail, .group-side, .package, .next-steps li, .cta-row > *";
+            const seen = new IntersectionObserver(entries => entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("in");
+                    seen.unobserve(entry.target);
+                }
+            }), { rootMargin: "0px 0px -8% 0px" });
+            const prepare = () => document.querySelectorAll(parts).forEach(el => {
+                if (!el.classList.contains("reveal")) {
+                    el.classList.add("reveal");
+                    seen.observe(el);
+                }
+            });
+            new MutationObserver(prepare).observe(document.getElementById("app"), { childList: true, subtree: true });
+        }
+
+        document.addEventListener("keydown", e => {
+            const menu = e.key === "Escape" && document.querySelector(".menu[open]");
+            if (menu) {
+                menu.open = false;
+                menu.querySelector("summary").focus();
+            }
+        });
+    </script>
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+</html>
