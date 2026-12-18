@@ -39,13 +39,13 @@ Stock photos from StockSnap, public domain (CC0), no credit required. They show 
 
 To show projects in progress on the Clients page, add them to `OngoingClients` in `SiteData.cs`. The section is hidden while the list is empty.
 
-## Deploy to Netlify
+## Deploy
 
-Build settings are in `netlify.toml`. Every push to `main` builds and publishes the site.
+Every push to `main` deploys to two places while the site moves from Netlify to GitHub Pages.
 
-1. In Netlify, choose Add new project > Import from GitHub and pick this repository. Keep the settings it reads from `netlify.toml`.
-2. In the project's domain settings, add `lgdevlabs.com`.
-3. At your domain registrar, add the DNS records Netlify shows you. Netlify then sets up HTTPS.
+**GitHub Pages:** `.github/workflows/deploy.yml` builds the site and publishes it to the `gh-pages` branch. The repository must be public on a free GitHub plan. In Settings > Pages, deploy from the `gh-pages` branch, `/ (root)`. `wwwroot/CNAME` sets the domain. When you add a page, add its address to the list in the workflow so direct links work.
+
+**Netlify:** settings are in `netlify.toml`. Delete that file once `lgdevlabs.com` points to GitHub Pages and the Netlify project is removed.
 
 ## Contact form
 
