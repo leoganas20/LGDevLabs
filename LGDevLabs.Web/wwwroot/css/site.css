@@ -403,8 +403,15 @@ main:focus, h1:focus { outline: none; }
 /* Responsive */
 @media (max-width: 1020px) {
     .week { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .week li { grid-column: auto; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 1rem; padding-bottom: 1.75rem; }
-    .week-day { grid-row: span 2; align-self: start; margin: 0; }
+    /* Vertical timeline: one line joins the days, and launch day is filled in */
+    .week li { grid-column: auto; position: relative; padding: 0 0 2.25rem 2.5rem; }
+    .week li:last-child { padding-bottom: 0; }
+    .week li::before { content: ""; position: absolute; left: 0.5rem; top: 0.75rem; bottom: -0.75rem; width: 2px; margin-left: -1px; background: var(--line); }
+    .week li:last-child::before { display: none; }
+    .week li::after { content: ""; position: absolute; left: 0; top: 0.25rem; width: 1rem; height: 1rem; box-sizing: border-box; border: 3px solid var(--blue); border-radius: 50%; background: var(--white); }
+    .week li:last-child::after { background: var(--blue); }
+    .week-day, .week li:last-child .week-day { margin: 0 0 0.25rem; padding: 0; background: none; color: var(--blue); line-height: 1.5rem; }
+    .week .h3, .week p { padding-inline: 0; }
     .packages { grid-template-columns: minmax(0, 1fr); }
     .sv-post-card { top: auto; bottom: 0.75rem; right: 3%; width: 10rem; height: 6rem; }
     .sv-row { grid-template-columns: 2.75rem minmax(0, 1fr) auto; }
