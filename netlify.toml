@@ -1,0 +1,16 @@
+# Netlify reads this file on every push to main.
+# Its build machines don't include .NET 11, so the build installs it first.
+[build]
+  command = "curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && bash /tmp/dotnet-install.sh --channel 11.0 --install-dir \"$HOME/.dotnet\" && \"$HOME/.dotnet/dotnet\" publish LGDevLabs.Web/LGDevLabs.Web.csproj -c Release -o release"
+  publish = "release/wwwroot"
+
+[build.environment]
+  DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+  DOTNET_NOLOGO = "1"
+  DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = "1"
+
+# Send page addresses such as /pricing to the app. Real files are served as they are.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
