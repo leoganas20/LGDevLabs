@@ -3,14 +3,15 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LGDevLabs | Websites, web apps and mobile apps</title>
-    <meta name="description" content="LGDevLabs builds websites, web apps, mobile apps and brand design for businesses worldwide. Your website live within a week." />
+    <!-- page head -->
+    <title>Website and app development in the Philippines | LGDevLabs</title>
+    <meta data-static name="description" content="Web development studio in the Philippines building websites, web apps and mobile apps for businesses worldwide. Get a website live in seven days." />
+    <!-- /page head -->
     <meta name="theme-color" content="#E8EFF8" />
     <base href="/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="LGDevLabs" />
-    <meta property="og:url" content="https://lgdevlabs.com/" />
     <meta property="og:image" content="https://lgdevlabs.com/images/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="626" />
@@ -28,23 +29,36 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "LGDevLabs",
-      "url": "https://lgdevlabs.com/",
-      "logo": "https://lgdevlabs.com/icon-512.png",
-      "email": "leo@lgdevlabs.com",
-      "sameAs": ["https://www.instagram.com/lgdevlabs.software/"],
-      "description": "Websites, web apps, mobile apps and design for businesses worldwide."
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://lgdevlabs.com/#organization",
+          "name": "LGDevLabs",
+          "url": "https://lgdevlabs.com/",
+          "logo": "https://lgdevlabs.com/icon-512.png",
+          "email": "leo@lgdevlabs.com",
+          "address": { "@type": "PostalAddress", "addressCountry": "PH" },
+          "sameAs": ["https://www.instagram.com/lgdevlabs.software/"],
+          "description": "A web development studio in the Philippines building websites, web apps, mobile apps and brand design for businesses worldwide."
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://lgdevlabs.com/#website",
+          "name": "LGDevLabs",
+          "url": "https://lgdevlabs.com/",
+          "publisher": { "@id": "https://lgdevlabs.com/#organization" }
+        }
+      ]
     }
     </script>
 </head>
 
 <body>
-    <div id="app">
+    <div id="app"><!-- page body -->
         <div class="app-loading" role="status" aria-label="Loading LGDevLabs">
             <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M42.19 12.30 L43.38 3.47 L56.62 3.47 L57.81 12.30 L71.14 17.82 L78.22 12.41 L87.59 21.78 L82.18 28.86 L87.70 42.19 L96.53 43.38 L96.53 56.62 L87.70 57.81 L82.18 71.14 L87.59 78.22 L78.22 87.59 L71.14 82.18 L57.81 87.70 L56.62 96.53 L43.38 96.53 L42.19 87.70 L28.86 82.18 L21.78 87.59 L12.41 78.22 L17.82 71.14 L12.30 57.81 L3.47 56.62 L3.47 43.38 L12.30 42.19 L17.82 28.86 L12.41 21.78 L21.78 12.41 L28.86 17.82ZM22.5 50a27.5 27.5 0 1 0 55.0 0a27.5 27.5 0 1 0 -55.0 0Z" /></svg>
         </div>
-    </div>
+    <!-- /page body --></div>
 
     <div id="blazor-error-ui" role="alert">
         Something went wrong while loading the page.
@@ -53,6 +67,19 @@
     </div>
 
     <script>
+        // Published pages already hold their finished HTML (tools/Prerender). When the app starts it draws the
+        // same page again, so drop the static head tags and don't replay animations the visitor has just seen.
+        const handover = document.documentElement.classList;
+        new MutationObserver((_, observer) => {
+            observer.disconnect();
+            document.querySelectorAll("[data-static]").forEach(el => el.remove());
+            if (wasFinished) {
+                handover.add("handover");
+                setTimeout(() => handover.remove("handover"), 3000);
+            }
+        }).observe(document.getElementById("app"), { childList: true });
+        const wasFinished = !document.querySelector(".app-loading");
+
         // Runs after Blazor has marked the invalid fields.
         window.focusFirstError = () => requestAnimationFrame(() => {
             const field = document.querySelector(".form .invalid");
@@ -109,7 +136,8 @@
             const prepare = () => document.querySelectorAll(parts).forEach(el => {
                 if (!el.classList.contains("reveal")) {
                     el.classList.add("reveal");
-                    seen.observe(el);
+                    if (handover.contains("handover") && el.getBoundingClientRect().top < innerHeight) el.classList.add("in");
+                    else seen.observe(el);
                 }
             });
             new MutationObserver(prepare).observe(document.getElementById("app"), { childList: true, subtree: true });

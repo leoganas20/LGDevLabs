@@ -27,15 +27,12 @@ jobs:
       - name: Publish
         run: dotnet publish LGDevLabs.Web/LGDevLabs.Web.csproj -c Release -o release
 
-      # GitHub Pages only serves files that exist. Give each page its own copy of
-      # index.html so direct links work, and use 404.html for unknown addresses.
-      - name: Add a file for each page
-        working-directory: release/wwwroot
+      # Writes each page as finished HTML, plus 404.html and sitemap.xml, so direct links work
+      # and search engines can read the content. New pages are picked up by themselves.
+      - name: Write the pages as HTML
         run: |
-          for page in services clients work pricing contact 404; do
-            cp index.html "$page.html"
-          done
-          touch .nojekyll
+          dotnet run --project tools/Prerender -c Release -- release/wwwroot
+          touch release/wwwroot/.nojekyll
 
       - name: Deploy to gh-pages
         uses: JamesIves/github-pages-deploy-action@v4
