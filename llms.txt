@@ -1,0 +1,33 @@
+# LGDevLabs
+
+> A web development studio in the Philippines. LGDevLabs builds websites, web applications, mobile apps and brand design, and works remotely with clients worldwide.
+
+## Services
+
+- Websites: design, build, hosting setup, contact form, basic SEO
+- Web applications: bookings, customer portals, dashboards and reports
+- Mobile apps: Android and iOS, including store release
+- Web design: page designs and clickable prototypes
+- Canva and graphic design: logos, social posts, presentations and print
+- System modernization: moving old software to something modern, step by step
+
+## Packages
+
+- Website in a week: up to 5 pages, live in 7 days when content arrives on day 1 and feedback within a day at each step
+- Web application: usually 4 to 12 weeks
+- Mobile app: usually 6 to 14 weeks
+- Custom website and custom digital design: planned around the client's needs
+
+Prices are given in a written quote before any work begins.
+
+## Pages
+
+- [Services](https://lgdevlabs.com/services)
+- [Clients](https://lgdevlabs.com/clients)
+- [Packages, pricing and common questions](https://lgdevlabs.com/pricing)
+- [Contact](https://lgdevlabs.com/contact)
+
+## Contact
+
+- Email: leo@lgdevlabs.com
+- Instagram: https://www.instagram.com/lgdevlabs.software/
