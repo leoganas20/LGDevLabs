@@ -100,6 +100,15 @@ main:focus, h1:focus { outline: none; }
 .nav a:not(.btn) { color: var(--text); text-decoration: none; font-weight: 500; padding-block: 0.5rem; box-shadow: 0 2px 0 transparent; }
 .nav a:not(.btn):hover { color: var(--blue); }
 .nav a.active:not(.btn) { color: var(--blue); box-shadow: 0 2px 0 var(--blue); }
+/* One line shared by the whole menu, so it can slide to the chosen page. Browsers without
+   anchor positioning keep the line above, which simply appears under the new page. */
+@supports (left: anchor(--nav-current left)) {
+    .nav a.active:not(.btn) { anchor-name: --nav-current; box-shadow: none; }
+    .nav:has(> a.active)::after {
+        content: ""; position: absolute; height: 2px; background: var(--blue); pointer-events: none;
+        top: anchor(--nav-current bottom); left: anchor(--nav-current left); width: anchor-size(--nav-current width);
+    }
+}
 
 .logo-on-dark, .menu { display: none; }
 
@@ -465,6 +474,10 @@ main:focus, h1:focus { outline: none; }
 /* Motion. Everything here is optional: the page is complete without it. */
 @media (prefers-reduced-motion: no-preference) {
     :root { --ease: cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+    /* Menu: the line slides to the chosen page */
+    .nav a:not(.btn) { transition: color 0.25s ease; }
+    .nav::after { transition: left 0.45s var(--ease), width 0.45s var(--ease); }
 
     /* Page change: the new page settles in from the top down */
     main > * { animation: fade 0.35s ease both; }

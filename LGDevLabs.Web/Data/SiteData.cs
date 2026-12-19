@@ -36,6 +36,7 @@ public static class SiteData
     public const string HumanCheckSiteKey = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
     public const string Instagram = "https://www.instagram.com/lgdevlabs.software/";
     public const string InstagramHandle = "@lgdevlabs.software";
+    public const string Facebook = "https://www.facebook.com/people/LGDevLabs/61573097773055/";
 
     public static readonly IReadOnlyList<Service> Services =
     [
