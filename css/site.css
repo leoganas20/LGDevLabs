@@ -387,6 +387,8 @@ main:focus, h1:focus { outline: none; }
 .footer-title { font: 600 1rem/1.5 var(--font-body); color: var(--white); margin: 0 0 0.25rem; }
 .footer-col a { color: var(--on-dark); text-decoration: none; overflow-wrap: anywhere; }
 .footer-col a:hover { color: var(--white); text-decoration: underline; }
+.footer-col .footer-contact { display: flex; align-items: center; gap: 0.75rem; }
+.footer-contact svg { flex: none; width: 1.25rem; height: 1.25rem; }
 .footer-base { margin-top: 3rem; padding-block: 1.5rem; border-top: 1px solid var(--line-dark); font-size: var(--step--1); max-width: none; }
 
 /* Blazor error UI */
